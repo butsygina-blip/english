@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meme-lish: English through Memes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Pink-Light Brown (Muted Rose and Stone) -->
+    <!-- Application Structure Plan: The application is structured into three thematic sections mirroring the source report (Grammar, Vocabulary, Culture) for logical content flow, plus a new #evaluation section for knowledge testing. A sticky top navigation allows users to jump between sections easily. The core of the design is an interactive card system. Each meme concept is presented on a card with collapsible sections for "Explanation" and "Task". This structure was chosen to transform the passive workbook format into an active learning experience. The new Evaluation Test section uses simple form elements and JavaScript to provide immediate feedback on quiz questions based on the content, enhancing engagement and retention. -->
+    <!-- Visualization & Content Choices: Report Info: All 10 meme-based lessons + 3-question quiz. -> Goal: Inform, Engage, and Assess. -> Viz/Presentation Method: Interactive HTML/Tailwind cards and a Quiz section with text inputs and radio buttons. Unicode characters are used for icons (🧩, 💬, 🌍, 🧠). The new quiz provides dynamic textual feedback. -> Interaction: Users click buttons to toggle the visibility of explanations and tasks, navigate via sticky links, and click a 'Check Answers' button for immediate quiz results. -> Justification: The card model is effective for learning, and the simple quiz provides necessary knowledge assessment without complex visualization needs. -> Library/Method: Vanilla JS for all interactions and quiz logic; Tailwind CSS for styling. No charts needed. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F9F3EE; /* Light Brown/Cream base */
+            color: #584B42; /* Dark Brown Text */
+        }
+        .section-card {
+            background-color: #FFFFFF;
+            border: 1px solid #D4C0AE; /* Light Brown Border */
+            transition: box-shadow 0.3s ease-in-out, transform 0.3s ease-in-out;
+        }
+        .section-card:hover {
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            transform: translateY(-4px);
+        }
+        .toggle-button {
+            background-color: #F5E9E4; /* Light Pink-Brown background */
+            color: #584B42;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+        .toggle-button:hover {
+            background-color: #C4A3A3; /* Muted Rose/Pink Accent */
+            color: #FFFFFF;
+        }
+        .nav-link {
+            transition: color 0.2s ease, border-color 0.2s ease;
+            border-bottom: 2px solid transparent;
+            color: #584B42;
+        }
+        .nav-link:hover {
+            color: #C4A3A3; /* Muted Rose Accent */
+            border-bottom-color: #C4A3A3;
+        }
+        .content-block {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s cubic-bezier(0.25, 0.1, 0.25, 1.0), padding 0.5s cubic-bezier(0.25, 0.1, 0.25, 1.0);
+            padding-top: 0;
+            padding-bottom: 0;
+        }
+        .content-block.open {
+            max-height: 1000px; 
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-white/80 backdrop-blur-md sticky top-0 z-50 border-b border-gray-200">
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex-shrink-0">
+                    <h1 class="text-2xl font-bold text-stone-700">Meme-lish</h1>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="#grammar" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-stone-700">🧩 Grammar</a>
+                        <a href="#vocabulary" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-stone-700">💬 Vocabulary & Idioms</a>
+                        <a href="#culture" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-stone-700">🌍 Culture & Humor</a>
+                        <a href="#evaluation" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-stone-700">🧠 Test</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="max-w-4xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-16">
+            <h2 class="text-4xl font-extrabold text-stone-800 tracking-tight sm:text-5xl">English through Memes</h2>
+            <p class="mt-4 max-w-2xl mx-auto text-xl text-stone-500">An interactive guide for language learning in the context of modern culture.</p>
+        </div>
+
+        <section id="grammar" class="mb-20">
+            <h2 class="text-3xl font-bold text-stone-800 mb-2">🧩 Section 1. Grammar through memes</h2>
+            <p class="text-lg text-stone-600 mb-8">(How grammar comes to life in a joke)</p>
+            <div class="space-y-6">
+                
+                <div class="section-card rounded-xl p-6">
+                    <h3 class="text-xl font-bold text-stone-700 mb-3">1. Adult as a Verb</h3>
+                    <p class="text-lg bg-stone-50 p-4 rounded-lg">📷 “I can’t <strong>adult</strong> today.”</p>
+                    <button class="toggle-button w-full text-left mt-4 p-3 rounded-lg font-semibold">Show Explanation</button>
+                    <div class="content-block border-l-4 border-rose-300 ml-2 pl-4">
+                        <p><strong>Translation:</strong> "Я сегодня не могу быть взрослым."</p>
+                        <p><strong>Explanation:</strong> "Adult" is used here as a verb, meaning "to grow up" or "to behave like an adult." This is a typical example of linguistic play, converting a noun into a verb to express an action.</p>
+                    </div>
+                    <button class="toggle-button w-full text-left mt-2 p-3 rounded-lg font-semibold">✓ Task</button>
+                    <div class="content-block border-l-4 border-amber-400 ml-2 pl-4">
+                        <p>Come up with your own phrase using a noun that is not usually a verb.</p>
+                        <p class="mt-2 font-medium"><strong>My Answer:</strong> "I need to <strong>coffee</strong> before this meeting."</p>
+                    </div>
+                </div>
+
+                <div class="section-card rounded-xl p-6">
+                    <h3 class="text-xl font-bold text-stone-700 mb-3">2. Present Continuous for Sarcasm</h3>
+                    <p class="text-lg bg-stone-50 p-4 rounded-lg">📷 “I’m not arguing, I’m just explaining why I’m right.”</p>
+                    <button class="toggle-button w-full text-left mt-4 p-3 rounded-lg font-semibold">Show Explanation</button>
+                    <div class="content-block border-l-4 border-rose-300 ml-2 pl-4">
+                        <p><strong>Translation:</strong> "Я не спорю, я просто объясняю, почему я прав."</p>
+                        <p><strong>Explanation:</strong> The Present Continuous is used to express irritation or sarcasm about an action that feels continuous or habitual.</p>
+                    </div>
+                    <button class="toggle-button w-full text-left mt-2 p-3 rounded-lg font-semibold">✓ Task</button>
+                    <div class="content-block border-l-4 border-amber-400 ml-2 pl-4">
+                        <p>Rephrase the sentence in Past Simple and create your own meme version.</p>
+                        <p class="mt-2 font-medium"><strong>My new meme (Past Simple):</strong> "I <strong>wasn't procrastinating</strong>, I <strong>just waited</strong> for the perfect moment."</p>
+                    </div>
+                </div>
+
+                <div class="section-card rounded-xl p-6">
+                    <h3 class="text-xl font-bold text-stone-700 mb-3">3. Grammar Police</h3>
+                    <p class="text-lg bg-stone-50 p-4 rounded-lg">📷 “Grammar police: it’s your, not you’re.”</p>
+                    <button class="toggle-button w-full text-left mt-4 p-3 rounded-lg font-semibold">Show Explanation</button>
+                    <div class="content-block border-l-4 border-rose-300 ml-2 pl-4">
+                        <p><strong>Translation:</strong> "Грамматическая полиция: не "your", а "you’re"."</p>
+                        <p><strong>Explanation:</strong> A play on a common native speaker error (confusion of homophones).</p>
+                    </div>
+                    <button class="toggle-button w-full text-left mt-2 p-3 rounded-lg font-semibold">✓ Task</button>
+                    <div class="content-block border-l-4 border-amber-400 ml-2 pl-4">
+                        <p>Find another example of a "grammar meme" online and explain the joke.</p>
+                        <p class="mt-2 font-medium"><strong>Example:</strong> “Me, after a long day of teaching grammar: I just want to lie down. <em>My Brain: Did you mean <strong>lay</strong> down?</em>”</p>
+                        <p class="mt-2 font-medium"><strong>Explanation:</strong> The joke relies on confusing the verbs 'to lie' (to recline) and 'to lay' (to place something).</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="vocabulary" class="mb-20">
+            <h2 class="text-3xl font-bold text-stone-800 mb-2">💬 Section 2. Vocabulary & Idioms</h2>
+            <p class="text-lg text-stone-600 mb-8">(How words and expressions acquire meaning in context)</p>
+            <div class="space-y-6">
+                 <div class="section-card rounded-xl p-6">
+                    <h3 class="text-xl font-bold text-stone-700 mb-3">4. Lemons and Lemonade</h3>
+                    <p class="text-lg bg-stone-50 p-4 rounded-lg">📷 “When life gives you lemons, make lemonade.”</p>
+                    <button class="toggle-button w-full text-left mt-4 p-3 rounded-lg font-semibold">Show Explanation</button>
+                    <div class="content-block border-l-4 border-rose-300 ml-2 pl-4">
+                        <p><strong>Translation:</strong> «Когда жизнь даёт тебе лимоны — сделай лимонад.»</p>
+                        <p><strong>Explanation:</strong> A proverb about turning difficulties into opportunities (positivity and resilience).</p>
+                    </div>
+                    <button class="toggle-button w-full text-left mt-2 p-3 rounded-lg font-semibold">✓ Task</button>
+                    <div class="content-block border-l-4 border-amber-400 ml-2 pl-4">
+                        <p>Come up with your own "positive" version of this phrase.</p>
+                        <p class="mt-2 font-medium"><strong>My Answer:</strong> "When life gives you <strong>homework</strong>, just <strong>turn it into a group project and share the load</strong>."</p>
+                    </div>
+                </div>
+                <div class="section-card rounded-xl p-6">
+                    <h3 class="text-xl font-bold text-stone-700 mb-3">5. Keep Calm</h3>
+                    <p class="text-lg bg-stone-50 p-4 rounded-lg">📷 “Keep calm and study English.”</p>
+                    <button class="toggle-button w-full text-left mt-4 p-3 rounded-lg font-semibold">Show Explanation</button>
+                    <div class="content-block border-l-4 border-rose-300 ml-2 pl-4">
+                        <p><strong>Translation:</strong> «Сохраняй спокойствие и учи английский.»</p>
+                        <p><strong>Explanation:</strong> A meme formula originating from the British poster "Keep calm and carry on."</p>
+                    </div>
+                    <button class="toggle-button w-full text-left mt-2 p-3 rounded-lg font-semibold">✓ Task</button>
+                    <div class="content-block border-l-4 border-amber-400 ml-2 pl-4">
+                        <p>Replace the word "study" and create your own version.</p>
+                        <p class="mt-2 font-medium"><strong>My Answer:</strong> "Keep calm and <strong>eat pizza</strong>."</p>
+                    </div>
+                </div>
+                <div class="section-card rounded-xl p-6">
+                    <h3 class="text-xl font-bold text-stone-700 mb-3">6. Color Idioms</h3>
+                    <p class="text-lg bg-stone-50 p-4 rounded-lg">📷 “I’m feeling <strong>blue</strong>, but my test was <strong>red</strong>.”</p>
+                    <button class="toggle-button w-full text-left mt-4 p-3 rounded-lg font-semibold">Show Explanation</button>
+                    <div class="content-block border-l-4 border-rose-300 ml-2 pl-4">
+                        <p><strong>Translation:</strong> «Мне грустно (blue), а мой тест был весь красный (ошибки).»</p>
+                        <p><strong>Explanation:</strong> A play on colors: **blue** = sadness, **red** = mistakes/marks.</p>
+                    </div>
+                    <button class="toggle-button w-full text-left mt-2 p-3 rounded-lg font-semibold">✓ Task</button>
+                    <div class="content-block border-l-4 border-amber-400 ml-2 pl-4">
+                        <p>Find other idioms with colors and create a mini-meme.</p>
+                        <p class="mt-2 font-medium"><strong>My mini-meme (using "green with envy"):</strong> "<strong>Me, seeing my friend’s vacation photos:</strong> I'm not jealous, I'm just incredibly <strong>green with envy</strong>."</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="culture" class="mb-20">
+            <h2 class="text-3xl font-bold text-stone-800 mb-2">🌍 Section 3. Cultural jokes & everyday humor</h2>
+            <p class="text-lg text-stone-600 mb-8">(How language conveys cultural realities)</p>
+            <div class="space-y-6">
+                <div class="section-card rounded-xl p-6">
+                    <h3 class="text-xl font-bold text-stone-700 mb-3">7. Weather</h3>
+                    <p class="text-lg bg-stone-50 p-4 rounded-lg">📷 “British weather be like: four seasons in one day.”</p>
+                    <button class="toggle-button w-full text-left mt-4 p-3 rounded-lg font-semibold">Show Explanation</button>
+                    <div class="content-block border-l-4 border-rose-300 ml-2 pl-4">
+                        <p><strong>Translation:</strong> «Британская погода такая: четыре времени года за один день.»</p>
+                        <p><strong>Explanation:</strong> A joke about the changeable climate in the UK.</p>
+                    </div>
+                    <button class="toggle-button w-full text-left mt-2 p-3 rounded-lg font-semibold">✓ Task</button>
+                    <div class="content-block border-l-4 border-amber-400 ml-2 pl-4">
+                        <p>Come up with a similar meme about the weather in your country or city.</p>
+                        <p class="mt-2 font-medium"><strong>My meme (about Astana):</strong> "<strong>Astana weather be like:</strong> Sweater weather in the morning, dust storm at noon, and a sudden snow flurry by evening. <strong>Welcome to May!</strong>"</p>
+                    </div>
+                </div>
+                <div class="section-card rounded-xl p-6">
+                    <h3 class="text-xl font-bold text-stone-700 mb-3">8. Cultural Stereotype</h3>
+                    <p class="text-lg bg-stone-50 p-4 rounded-lg">📷 “Tea is always the answer.”</p>
+                    <button class="toggle-button w-full text-left mt-4 p-3 rounded-lg font-semibold">Show Explanation</button>
+                    <div class="content-block border-l-4 border-rose-300 ml-2 pl-4">
+                        <p><strong>Translation:</strong> «Ответ всегда — чай.»</p>
+                        <p><strong>Explanation:</strong> A cultural stereotype about the British love for tea.</p>
+                    </div>
+                    <button class="toggle-button w-full text-left mt-2 p-3 rounded-lg font-semibold">✓ Task</button>
+                    <div class="content-block border-l-4 border-amber-400 ml-2 pl-4">
+                        <p>Draw or find a picture reflecting a cultural stereotype of another country.</p>
+                        <p class="mt-2 font-medium"><strong>My meme (Italy):</strong> "<strong>An Italian grandfather when you use a spoon to eat your spaghetti: *Disappointed*.</strong>"</p>
+                    </div>
+                </div>
+                <div class="section-card rounded-xl p-6">
+                    <h3 class="text-xl font-bold text-stone-700 mb-3">9. No Wi-Fi</h3>
+                    <p class="text-lg bg-stone-50 p-4 rounded-lg">📷 “No Wi-Fi? No life.”</p>
+                    <button class="toggle-button w-full text-left mt-4 p-3 rounded-lg font-semibold">Show Explanation</button>
+                    <div class="content-block border-l-4 border-rose-300 ml-2 pl-4">
+                        <p><strong>Translation:</strong> «Нет Wi-Fi — нет жизни.»</p>
+                        <p><strong>Explanation:</strong> A modern hyperbole reflecting society's dependence on technology.</p>
+                    </div>
+                    <button class="toggle-button w-full text-left mt-2 p-3 rounded-lg font-semibold">✓ Task</button>
+                    <div class="content-block border-l-4 border-amber-400 ml-2 pl-4">
+                        <p>Come up with the opposite meme: “No Wi-Fi, but…”</p>
+                        <p class="mt-2 font-medium"><strong>My opposite meme:</strong> "No Wi-Fi, but <strong>I finally remembered what books are for.</strong>"</p>
+                    </div>
+                </div>
+                 <div class="section-card rounded-xl p-6">
+                    <h3 class="text-xl font-bold text-stone-700 mb-3">10. Study Meme</h3>
+                    <p class="text-lg bg-stone-50 p-4 rounded-lg">📷 “Teacher: ‘Use English outside the classroom!’ Students: Okay. (Sends meme in English).”</p>
+                    <button class="toggle-button w-full text-left mt-4 p-3 rounded-lg font-semibold">Show Explanation</button>
+                    <div class="content-block border-l-4 border-rose-300 ml-2 pl-4">
+                        <p><strong>Translation:</strong> Учитель: «Используйте английский вне класса!» Ученики: Окей. (Отправляют мем на английском).</p>
+                        <p><strong>Explanation:</strong> Self-irony — students are indeed "using the language," but not in an academic way.</p>
+                    </div>
+                    <button class="toggle-button w-full text-left mt-2 p-3 rounded-lg font-semibold">✓ Task</button>
+                    <div class="content-block border-l-4 border-amber-400 ml-2 pl-4">
+                        <p>Create your own study meme reflecting your attitude towards learning English.</p>
+                        <p class="mt-2 font-medium"><strong>My study meme:</strong> "<strong>My brain trying to remember Past Simple irregular verbs:</strong> *It's a struggle, but we move.*"</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="evaluation" class="mb-20">
+            <h2 class="text-3xl font-bold text-stone-800 mb-2">🧠 Section 4. Evaluation Test</h2>
+            <p class="text-lg text-stone-600 mb-8">Test your knowledge of the Meme-lish lessons!</p>
+            <div class="section-card rounded-xl p-6 space-y-8">
+                <!-- Question 1: Grammar -->
+                <div class="border-b pb-4 border-stone-200">
+                    <p class="font-semibold text-lg mb-3">1. Which sentence uses a noun (like 'adult' in the meme) incorrectly as a verb?</p>
+                    <div class="space-y-2 text-stone-700">
+                        <label class="flex items-center"><input type="radio" name="q1" value="A" class="mr-2 accent-[#C4A3A3]"> A) She needs to table the discussion for later.</label>
+                        <label class="flex items-center"><input type="radio" name="q1" value="B" class="mr-2 accent-[#C4A3A3]"> B) They decided to boat across the lake.</label>
+                        <label class="flex items-center"><input type="radio" name="q1" value="C" class="mr-2 accent-[#C4A3A3]"> C) We must remember to phone our parents.</label>
+                        <label class="flex items-center"><input type="radio" name="q1" value="D" class="mr-2 accent-[#C4A3A3]"> D) I need to computer this report immediately.</label>
+                    </div>
+                    <p id="q1-feedback" class="mt-2 text-sm font-medium"></p>
+                </div>
+
+                <!-- Question 2: Vocabulary (Idioms) -->
+                <div class="border-b pb-4 border-stone-200">
+                    <p class="font-semibold text-lg mb-3">2. If someone says they are 'green with envy', what color is associated with their sad/down mood in the Meme-lish lesson?</p>
+                    <input type="text" id="q2-input" class="w-full border border-stone-300 p-2 rounded-lg text-stone-700" placeholder="Type the color here...">
+                    <p id="q2-feedback" class="mt-2 text-sm font-medium"></p>
+                </div>
+
+                <!-- Question 3: Culture (Keep Calm formula) -->
+                <div>
+                    <p class="font-semibold text-lg mb-3">3. Complete the famous meme phrase (from the original British poster): "Keep calm and ___".</p>
+                    <input type="text" id="q3-input" class="w-full border border-stone-300 p-2 rounded-lg text-stone-700" placeholder="Type the missing words...">
+                    <p id="q3-feedback" class="mt-2 text-sm font-medium"></p>
+                </div>
+
+                <button id="check-answers" class="w-full p-3 rounded-lg text-white font-bold bg-[#C4A3A3] hover:bg-[#A68787] transition duration-200">Check Answers</button>
+                
+                <div id="quiz-summary" class="mt-4 text-center p-4 rounded-lg hidden">
+                    <p class="text-xl font-bold" id="quiz-score"></p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-white border-t border-gray-200">
+        <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8 text-center text-stone-500">
+            <p>&copy; 2025 Meme-lish. Learn English with pleasure!</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const toggleButtons = document.querySelectorAll('.toggle-button');
+            const checkAnswersButton = document.getElementById('check-answers');
+            const quizSummary = document.getElementById('quiz-summary');
+            const quizScore = document.getElementById('quiz-score');
+
+            // --- Toggle functionality ---
+            toggleButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const content = button.nextElementSibling;
+                    if (content && content.classList.contains('content-block')) {
+                         content.classList.toggle('open');
+                    }
+                });
+            });
+            
+            // --- Smooth Scroll Navigation ---
+            const navLinks = document.querySelectorAll('a[href^="#"]');
+            navLinks.forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href');
+                    const targetElement = document.querySelector(targetId);
+                    if(targetElement) {
+                        targetElement.scrollIntoView({
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+
+            // --- Quiz Logic ---
+            checkAnswersButton.addEventListener('click', () => {
+                let score = 0;
+                const totalQuestions = 3;
+
+                // Q1 Check: Grammar (Correct answer D)
+                const q1Answer = document.querySelector('input[name="q1"]:checked')?.value;
+                const q1Feedback = document.getElementById('q1-feedback');
+                if (q1Answer === 'D') {
+                    score++;
+                    q1Feedback.textContent = "Correct! 'Computer' is typically a noun.";
+                    q1Feedback.classList.remove('text-red-500');
+                    q1Feedback.classList.add('text-green-600');
+                } else {
+                    q1Feedback.textContent = "Incorrect. The answer is D ('computer'). 'Table', 'boat', and 'phone' are commonly used as verbs.";
+                    q1Feedback.classList.remove('text-green-600');
+                    q1Feedback.classList.add('text-red-500');
+                }
+
+                // Q2 Check: Vocabulary (Correct answer blue)
+                const q2Input = document.getElementById('q2-input').value.trim().toLowerCase();
+                const q2Feedback = document.getElementById('q2-feedback');
+                if (q2Input === 'blue') {
+                    score++;
+                    q2Feedback.textContent = "Correct! 'Blue' is associated with sadness/mood (feeling blue).";
+                    q2Feedback.classList.remove('text-red-500');
+                    q2Feedback.classList.add('text-green-600');
+                } else {
+                    q2Feedback.textContent = "Incorrect. The associated color is 'blue'.";
+                    q2Feedback.classList.remove('text-green-600');
+                    q2Feedback.classList.add('text-red-500');
+                }
+
+                // Q3 Check: Culture (Correct answer carry on)
+                const q3Input = document.getElementById('q3-input').value.trim().toLowerCase();
+                const q3Feedback = document.getElementById('q3-feedback');
+                if (q3Input.includes('carry on')) {
+                    score++;
+                    q3Feedback.textContent = "Correct! The original phrase is 'Keep calm and carry on'.";
+                    q3Feedback.classList.remove('text-red-500');
+                    q3Feedback.classList.add('text-green-600');
+                } else {
+                    q3Feedback.textContent = "Incorrect. The correct completion is 'carry on'.";
+                    q3Feedback.classList.remove('text-green-600');
+                    q3Feedback.classList.add('text-red-500');
+                }
+
+                // Display summary
+                quizScore.textContent = `You scored ${score} out of ${totalQuestions}!`;
+                quizSummary.classList.remove('hidden');
+                
+                // Clear previous classes
+                quizSummary.classList.remove('bg-red-100', 'text-red-800', 'bg-yellow-100', 'text-yellow-800', 'bg-green-100', 'text-green-800');
+
+                // Apply new classes based on score
+                if (score === totalQuestions) {
+                    quizSummary.classList.add('bg-green-100', 'text-green-800');
+                } else if (score >= totalQuestions / 2) {
+                    quizSummary.classList.add('bg-yellow-100', 'text-yellow-800');
+                } else {
+                    quizSummary.classList.add('bg-red-100', 'text-red-800');
+                }
+
+                // Scroll to the results
+                quizSummary.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            });
+        });
+    </script>
+</body>
+</html>
