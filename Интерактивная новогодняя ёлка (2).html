@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Наша новогодняя ёлка — мы создаём праздник вместе!</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <!-- QRCode.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 50% 0%, #1a3a2a 0%, #0b1912 60%, #050b08 100%);
+            color: #fff;
+            overflow-x: hidden;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .font-serif-title {
+            font-family: 'Playfair Display', serif;
+        }
+        
+        /* Falling Snowflakes Canvas */
+        #snowCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Star Glow */
+        .star-glow {
+            filter: drop-shadow(0 0 15px rgba(255, 215, 0, 0.9)) drop-shadow(0 0 30px rgba(255, 165, 0, 0.6));
+            animation: pulseStar 3s infinite alternate ease-in-out;
+        }
+        @keyframes pulseStar {
+            0% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 0 12px rgba(255, 215, 0, 0.8)); }
+            100% { transform: scale(1.08) rotate(3deg); filter: drop-shadow(0 0 25px rgba(255, 223, 0, 1)) drop-shadow(0 0 40px rgba(255, 140, 0, 0.8)); }
+        }
+
+        /* Twinkling Lights */
+        .light-dot {
+            animation: twinkle var(--duration, 2s) infinite alternate ease-in-out;
+            animation-delay: var(--delay, 0s);
+        }
+        @keyframes twinkle {
+            0% { opacity: 0.3; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1.3); filter: brightness(1.5); }
+        }
+
+        /* Ornament Hover & Sway */
+        .ornament-wrapper {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), z-index 0s;
+            cursor: pointer;
+            z-index: 10;
+            animation: gentleSway var(--sway-dur, 4s) infinite ease-in-out alternate;
+            transform-origin: top center;
+        }
+        .ornament-wrapper:hover {
+            transform: translate(-50%, -50%) scale(1.25) !important;
+            z-index: 50;
+            animation-play-state: paused;
+        }
+        @keyframes gentleSway {
+            0% { transform: translate(-50%, -50%) rotate(-3deg); }
+            100% { transform: translate(-50%, -50%) rotate(3deg); }
+        }
+
+        /* Glass Ornament Reflection */
+        .ornament-glass::after {
+            content: '';
+            position: absolute;
+            top: 8%;
+            left: 15%;
+            width: 35%;
+            height: 22%;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0) 80%);
+            transform: rotate(-35deg);
+            pointer-events: none;
+        }
+
+        /* Metallic Borders */
+        .border-gold {
+            border: 3px solid #f5d061;
+            box-shadow: 0 0 10px rgba(245, 208, 97, 0.5), inset 0 0 8px rgba(0,0,0,0.4);
+        }
+        .border-silver {
+            border: 3px solid #e2e8f0;
+            box-shadow: 0 0 10px rgba(226, 232, 240, 0.5), inset 0 0 8px rgba(0,0,0,0.4);
+        }
+        .border-red {
+            border: 3px solid #ef4444;
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.6), inset 0 0 8px rgba(0,0,0,0.4);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0b1912; }
+        ::-webkit-scrollbar-thumb { background: #2d5a40; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #d4af37; }
+    </style>
+</head>
+<body class="relative flex flex-col items-center justify-between selection:bg-amber-500 selection:text-white">
+
+    <!-- Falling Snowflakes Background -->
+    <canvas id="snowCanvas"></canvas>
+
+    <!-- Main Container -->
+    <div class="relative z-10 w-full max-w-6xl mx-auto px-4 py-6 flex flex-col items-center flex-grow">
+        
+        <!-- Header -->
+        <header class="text-center mb-6 mt-2 w-full">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-400/30 text-amber-300 text-xs sm:text-sm font-medium mb-3 backdrop-blur-sm">
+                <i class="fa-solid fa-sparkles"></i> Новогодняя акция школьного коллектива
+            </div>
+            <h1 class="font-serif-title text-2xl sm:text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-200 drop-shadow-lg leading-tight px-2">
+                Наша новогодняя ёлка —<br class="sm:hidden"> мы создаём праздник вместе!
+            </h1>
+            <p class="text-emerald-100/80 text-sm sm:text-base mt-3 max-w-xl mx-auto">
+                Отсканируйте QR-код ниже или нажмите кнопку, чтобы добавить свой праздничный шарик с фотографией на общую ёлку.
+            </p>
+        </header>
+
+        <!-- Stats & Controls Bar -->
+        <div class="flex flex-wrap items-center justify-center gap-3 mb-4 z-20">
+            <div class="bg-emerald-950/70 backdrop-blur-md border border-emerald-500/30 rounded-full px-4 py-2 text-sm flex items-center gap-2 shadow-lg">
+                <i class="fa-solid fa-bauble text-amber-400"></i>
+                <span>Украшено шариков: <strong id="ornamentCount" class="text-amber-300 text-base">0</strong></span>
+            </div>
+            <button onclick="openUploadModal()" class="bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-emerald-950 font-bold py-2 px-5 rounded-full shadow-lg shadow-amber-500/20 transition transform hover:scale-105 active:scale-95 flex items-center gap-2 text-sm cursor-pointer">
+                <i class="fa-solid fa-camera"></i> Добавить свой шарик
+            </button>
+            <button id="musicToggleBtn" onclick="toggleMusic()" class="bg-emerald-950/70 hover:bg-emerald-900/80 backdrop-blur-md border border-amber-400/40 text-amber-200 font-medium py-2 px-4 rounded-full shadow-lg transition transform hover:scale-105 active:scale-95 flex items-center gap-2 text-sm cursor-pointer" title="Включить/выключить музыку">
+                <i id="musicIcon" class="fa-solid fa-volume-xmark text-amber-400"></i>
+                <span id="musicText">Музыка</span>
+            </button>
+        </div>
+
+        <!-- The Christmas Tree Container -->
+        <div class="relative w-full max-w-[780px] aspect-[3/3.4] mx-auto my-2 select-none" id="treeContainer">
+            <!-- SVG Christmas Tree -->
+            <svg viewBox="0 0 600 720" class="w-full h-full drop-shadow-[0_20px_50px_rgba(0,0,0,0.7)]" id="treeSvg">
+                <defs>
+                    <linearGradient id="trunkGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" style="stop-color:#3a2210;stop-opacity:1" />
+                        <stop offset="50%" style="stop-color:#5c381c;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#2b180a;stop-opacity:1" />
+                    </linearGradient>
+                    <linearGradient id="treeGrad1" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" style="stop-color:#1e6b43;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#0e3d24;stop-opacity:1" />
+                    </linearGradient>
+                    <linearGradient id="treeGrad2" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" style="stop-color:#175936;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#0b2f1c;stop-opacity:1" />
+                    </linearGradient>
+                    <linearGradient id="treeGrad3" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" style="stop-color:#124a2d;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#072415;stop-opacity:1" />
+                    </linearGradient>
+                    <linearGradient id="starGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#fff59d;stop-opacity:1" />
+                        <stop offset="50%" style="stop-color:#ffd700;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#ff8f00;stop-opacity:1" />
+                    </linearGradient>
+                </defs>
+
+                <!-- Tree Shadow Base -->
+                <ellipse cx="300" cy="665" rx="180" ry="25" fill="rgba(0,0,0,0.5)" />
+
+                <!-- Trunk -->
+                <path d="M265 590 L335 590 L345 660 L255 660 Z" fill="url(#trunkGrad)" rx="4" />
+
+                <!-- Layer 4 (Bottom) -->
+                <path d="M300 320 Q410 470 535 585 Q390 615 300 605 Q210 615 65 585 Q190 470 300 320 Z" fill="url(#treeGrad3)" />
+                <!-- Layer 3 -->
+                <path d="M300 220 Q395 360 490 465 Q380 490 300 480 Q220 490 110 465 Q205 360 300 220 Z" fill="url(#treeGrad2)" />
+                <!-- Layer 2 -->
+                <path d="M300 135 Q375 260 440 345 Q360 365 300 360 Q240 365 160 345 Q225 260 300 135 Z" fill="url(#treeGrad1)" />
+                <!-- Layer 1 (Top) -->
+                <path d="M300 65 Q350 160 390 225 Q340 240 300 235 Q260 240 210 225 Q250 160 300 65 Z" fill="url(#treeGrad1)" />
+
+                <!-- Garlands (Golden & Red Tinsel Curves) -->
+                <path d="M235 180 Q300 215 365 180" fill="none" stroke="#d4af37" stroke-width="5" stroke-linecap="round" stroke-dasharray="6,6" opacity="0.85" />
+                <path d="M185 290 Q300 350 415 290" fill="none" stroke="#ef4444" stroke-width="6" stroke-linecap="round" stroke-dasharray="8,5" opacity="0.85" />
+                <path d="M140 420 Q300 495 460 420" fill="none" stroke="#f5d061" stroke-width="7" stroke-linecap="round" stroke-dasharray="8,6" opacity="0.85" />
+                <path d="M95 540 Q300 620 505 540" fill="none" stroke="#ef4444" stroke-width="7" stroke-linecap="round" stroke-dasharray="10,6" opacity="0.85" />
+
+                <!-- Twinkling Lights Group (Generated by JS) -->
+                <g id="lightsLayer"></g>
+
+                <!-- Decorative Default Mini Baubles (Red/Gold) -->
+                <circle cx="260" cy="210" r="8" fill="#dc2626" />
+                <circle cx="350" cy="220" r="7" fill="#f5d061" />
+                <circle cx="220" cy="340" r="9" fill="#f5d061" />
+                <circle cx="385" cy="330" r="8" fill="#dc2626" />
+                <circle cx="170" cy="480" r="10" fill="#dc2626" />
+                <circle cx="430" cy="470" r="9" fill="#f5d061" />
+                <circle cx="280" cy="560" r="11" fill="#dc2626" />
+                <circle cx="360" cy="570" r="9" fill="#f5d061" />
+
+                <!-- Star on Top -->
+                <g class="star-glow" transform="translate(300, 62)">
+                    <polygon points="0,-38 10,-12 37,-12 15,6 24,33 0,17 -24,33 -15,6 -37,-12 -10,-12" fill="url(#starGrad)" />
+                </g>
+            </svg>
+
+            <!-- Photo Ornaments Overlay Layer -->
+            <div id="ornamentsLayer" class="absolute inset-0 pointer-events-none">
+                <!-- Ornaments injected dynamically here with pointer-events-auto -->
+            </div>
+        </div>
+
+        <!-- QR Code Section Under Tree -->
+        <section class="w-full max-w-md bg-emerald-950/60 backdrop-blur-md border border-amber-400/30 rounded-3xl p-5 sm:p-6 text-center shadow-2xl mt-4 z-20">
+            <h2 class="font-serif-title text-xl text-amber-300 font-semibold mb-1">Присоединяйтесь к украшению!</h2>
+            <p class="text-xs sm:text-sm text-emerald-100/75 mb-4">Наведите камеру смартфона на QR-код, чтобы загрузить своё фото</p>
+            
+            <div class="inline-block bg-white p-3 rounded-2xl shadow-inner mb-3 cursor-pointer" onclick="openUploadModal()" title="Нажмите, чтобы открыть форму загрузки">
+                <div id="qrcode" class="flex items-center justify-center"></div>
+            </div>
+
+            <div class="flex flex-col items-center justify-center gap-2 mt-2">
+                <button onclick="openUploadModal()" class="text-xs bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 px-4 py-1.5 rounded-full transition cursor-pointer flex items-center gap-1.5">
+                    <i class="fa-solid fa-camera"></i> Открыть загрузку фото
+                </button>
+                <button onclick="copyShareLink()" class="text-xs text-amber-200/80 hover:text-amber-300 underline cursor-pointer flex items-center gap-1">
+                    <i class="fa-regular fa-copy"></i> Скопировать ссылку для коллег
+                </button>
+                <p id="qrWarning" class="hidden text-[11px] text-amber-300/80 mt-1 px-2">
+                    <i class="fa-solid fa-circle-info"></i> Чтобы QR-код открывался с телефона, опубликуйте страницу в интернете (например, на GitHub Pages или Vercel).
+                </p>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="mt-8 text-center text-emerald-100/40 text-xs pb-4">
+            С наступающим Новым Годом! Создано с теплом для школьного коллектива.
+        </footer>
+    </div>
+
+    <!-- Modal 1: Upload Photo & Create Ornament -->
+    <div id="uploadModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-[#0f2419] border border-amber-400/40 rounded-3xl w-full max-w-md p-6 relative shadow-2xl animate-[fadeIn_0.2s_ease-out]">
+            <button onclick="closeUploadModal()" class="absolute top-4 right-4 text-emerald-200/60 hover:text-white w-8 h-8 flex items-center justify-center rounded-full bg-white/5 cursor-pointer">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+
+            <h3 class="font-serif-title text-2xl text-amber-300 font-bold mb-1 text-center">Создайте свой шарик</h3>
+            <p class="text-xs text-emerald-100/70 text-center mb-5">Загрузите фото, и оно мгновенно появится на общей ёлке</p>
+
+            <!-- Live Preview of the Ornament -->
+            <div class="flex flex-col items-center mb-5">
+                <div class="relative flex flex-col items-center">
+                    <!-- Hanger -->
+                    <div class="w-4 h-4 border-2 border-amber-300 rounded-full -mb-2"></div>
+                    <div class="w-8 h-3 bg-gradient-to-b from-amber-300 to-amber-600 rounded-t-sm z-10 shadow"></div>
+                    <!-- Ball -->
+                    <div id="previewBall" class="w-28 h-28 rounded-full border-gold bg-emerald-900 overflow-hidden relative ornament-glass flex items-center justify-center shadow-xl">
+                        <img id="previewImg" src="" alt="Preview" class="w-full h-full object-cover hidden">
+                        <div id="previewPlaceholder" class="text-emerald-200/40 flex flex-col items-center text-xs">
+                            <i class="fa-solid fa-user text-2xl mb-1"></i>
+                            <span>Ваше фото</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <form id="ornamentForm" onsubmit="handleFormSubmit(event)" class="space-y-4">
+                <!-- File Input -->
+                <div>
+                    <label class="block w-full cursor-pointer">
+                        <div class="bg-emerald-900/60 hover:bg-emerald-800/60 border-2 border-dashed border-amber-400/50 rounded-xl p-3 text-center transition">
+                            <i class="fa-solid fa-cloud-arrow-up text-amber-400 text-xl mb-1"></i>
+                            <p class="text-sm font-medium text-amber-100" id="fileLabelText">Выбрать фотографию с устройства</p>
+                            <p class="text-[11px] text-emerald-200/50">JPG, PNG — автоматически обрежется в круг</p>
+                        </div>
+                        <input type="file" id="photoInput" accept="image/*" class="hidden" required onchange="previewSelectedPhoto(event)">
+                    </label>
+                </div>
+
+                <!-- Name Input -->
+                <div>
+                    <label class="block text-xs text-emerald-200/80 mb-1">Ваше имя / Должность</label>
+                    <input type="text" id="authorName" placeholder="Например: Анна Петровна, учитель" maxlength="40" required
+                        class="w-full bg-emerald-950/80 border border-emerald-500/40 rounded-xl px-4 py-2.5 text-sm text-white placeholder-emerald-200/30 focus:outline-none focus:border-amber-400">
+                </div>
+
+                <!-- Wish Input -->
+                <div>
+                    <label class="block text-xs text-emerald-200/80 mb-1">Новогоднее пожелание (необязательно)</label>
+                    <input type="text" id="authorWish" placeholder="Счастья и вдохновения в Новом году!" maxlength="80"
+                        class="w-full bg-emerald-950/80 border border-emerald-500/40 rounded-xl px-4 py-2.5 text-sm text-white placeholder-emerald-200/30 focus:outline-none focus:border-amber-400">
+                </div>
+
+                <!-- Frame Color Picker -->
+                <div>
+                    <label class="block text-xs text-emerald-200/80 mb-2">Цвет окантовки шарика</label>
+                    <div class="flex items-center justify-center gap-4">
+                        <label class="cursor-pointer flex items-center gap-2">
+                            <input type="radio" name="frameColor" value="gold" checked class="sr-only" onchange="updatePreviewFrame('gold')">
+                            <span class="w-7 h-7 rounded-full bg-gradient-to-br from-yellow-200 to-amber-600 ring-2 ring-offset-2 ring-offset-[#0f2419] ring-amber-400"></span>
+                            <span class="text-xs text-amber-200">Золото</span>
+                        </label>
+                        <label class="cursor-pointer flex items-center gap-2">
+                            <input type="radio" name="frameColor" value="silver" class="sr-only" onchange="updatePreviewFrame('silver')">
+                            <span class="w-7 h-7 rounded-full bg-gradient-to-br from-white to-slate-400 ring-1 ring-white/40"></span>
+                            <span class="text-xs text-slate-200">Серебро</span>
+                        </label>
+                        <label class="cursor-pointer flex items-center gap-2">
+                            <input type="radio" name="frameColor" value="red" class="sr-only" onchange="updatePreviewFrame('red')">
+                            <span class="w-7 h-7 rounded-full bg-gradient-to-br from-red-400 to-red-700 ring-1 ring-red-400/40"></span>
+                            <span class="text-xs text-red-200">Рубин</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" id="submitBtn" class="w-full bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-emerald-950 font-bold py-3 rounded-xl shadow-lg transition transform active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Повесить на ёлку!
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 2: Zoomed Photo View -->
+    <div id="zoomModal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 hidden items-center justify-center p-4" onclick="closeZoomModal(event)">
+        <div class="bg-[#0f2419] border border-amber-400/40 rounded-3xl w-full max-w-sm p-6 relative shadow-2xl text-center" onclick="event.stopPropagation()">
+            <button onclick="closeZoomModal()" class="absolute top-4 right-4 text-emerald-200/60 hover:text-white w-8 h-8 flex items-center justify-center rounded-full bg-white/5 cursor-pointer">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+
+            <div class="relative inline-flex flex-col items-center mb-4">
+                <div class="w-5 h-5 border-2 border-amber-300 rounded-full -mb-2"></div>
+                <div class="w-10 h-4 bg-gradient-to-b from-amber-300 to-amber-600 rounded-t-sm z-10 shadow"></div>
+                <div id="zoomBallFrame" class="w-56 h-56 rounded-full border-gold overflow-hidden relative ornament-glass shadow-2xl bg-emerald-950">
+                    <img id="zoomImg" src="" alt="Коллега" class="w-full h-full object-cover">
+                </div>
+            </div>
+
+            <h3 id="zoomName" class="font-serif-title text-2xl text-amber-300 font-bold mb-1"></h3>
+            <p id="zoomWish" class="text-sm text-emerald-100/90 italic mt-2 px-2"></p>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-emerald-900 border border-amber-400/50 text-amber-100 px-5 py-2.5 rounded-full shadow-2xl text-sm z-[60] hidden items-center gap-2 transition-all">
+        <i id="toastIcon" class="fa-solid fa-check-circle text-amber-400"></i>
+        <span id="toastText">Успешно!</span>
+    </div>
+
+    <script>
+        // Pre-calculated aesthetically pleasing positions inside the tree triangle (60 slots)
+        const TREE_SLOTS = [
+            // Row 1 (Top) - 1
+            { x: 50, y: 18 },
+            // Row 2 - 2
+            { x: 44, y: 24 }, { x: 56, y: 24 },
+            // Row 3 - 3
+            { x: 39, y: 30 }, { x: 50, y: 30 }, { x: 61, y: 30 },
+            // Row 4 - 4
+            { x: 34, y: 37 }, { x: 44.5, y: 37 }, { x: 55.5, y: 37 }, { x: 66, y: 37 },
+            // Row 5 - 5
+            { x: 30, y: 44 }, { x: 40, y: 44 }, { x: 50, y: 44 }, { x: 60, y: 44 }, { x: 70, y: 44 },
+            // Row 6 - 6
+            { x: 26, y: 51 }, { x: 35.5, y: 51 }, { x: 45, y: 51 }, { x: 55, y: 51 }, { x: 64.5, y: 51 }, { x: 74, y: 51 },
+            // Row 7 - 7
+            { x: 22, y: 58 }, { x: 31.3, y: 58 }, { x: 40.6, y: 58 }, { x: 50, y: 58 }, { x: 59.3, y: 58 }, { x: 68.6, y: 58 }, { x: 78, y: 58 },
+            // Row 8 - 8
+            { x: 18, y: 65 }, { x: 27, y: 65 }, { x: 36, y: 65 }, { x: 45.5, y: 65 }, { x: 54.5, y: 65 }, { x: 64, y: 65 }, { x: 73, y: 65 }, { x: 82, y: 65 },
+            // Row 9 - 9
+            { x: 15, y: 72 }, { x: 23.7, y: 72 }, { x: 32.5, y: 72 }, { x: 41.2, y: 72 }, { x: 50, y: 72 }, { x: 58.7, y: 72 }, { x: 67.5, y: 72 }, { x: 76.2, y: 72 }, { x: 85, y: 72 },
+            // Row 10 - 9
+            { x: 14, y: 79 }, { x: 23, y: 79 }, { x: 32, y: 79 }, { x: 41, y: 79 }, { x: 50, y: 79 }, { x: 59, y: 79 }, { x: 68, y: 79 }, { x: 77, y: 79 }, { x: 86, y: 79 },
+            // Row 11 (Bottom fill) - 6
+            { x: 22, y: 84 }, { x: 33, y: 84 }, { x: 44, y: 84 }, { x: 56, y: 84 }, { x: 67, y: 84 }, { x: 78, y: 84 }
+        ];
+
+        // Demo ornaments shown if database is empty or offline
+        let localOrnaments = [];
+        let processedImageDataUrl = null;
+        let useCloudStorage = false;
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+
+        // Initialize Firebase if configured
+        async function initApp() {
+            generateTwinklingLights();
+            initSnowCanvas();
+            initQRCode();
+
+            if (typeof __firebase_config !== 'undefined') {
+                try {
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    const app = initializeApp(firebaseConfig);
+                    db = getFirestore(app);
+                    auth = getAuth(app);
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                    currentUser = auth.currentUser;
+                    useCloudStorage = true;
+                    listenToOrnaments();
+                } catch (err) {
+                    console.warn("Firebase init fallback to local memory:", err);
+                    renderOrnaments(localOrnaments);
+                }
+            } else {
+                renderOrnaments(localOrnaments);
+            }
+
+            // Check if URL has ?upload=true (opened from QR code)
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('upload') === 'true') {
+                openUploadModal();
+            }
+        }
+
+        // Listen to real-time updates from Firestore
+        function listenToOrnaments() {
+            if (!db || !currentUser) return;
+            const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'ornaments');
+            onSnapshot(colRef, (snapshot) => {
+                const items = [];
+                snapshot.forEach((doc) => {
+                    items.push({ id: doc.id, ...doc.data() });
+                });
+                // Sort in JS memory by createdAt ascending
+                items.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+                renderOrnaments(items);
+            }, (error) => {
+                console.error("Snapshot error:", error);
+                showToast("Ошибка синхронизации с базой", "error");
+            });
+        }
+
+        // Render ornaments onto the tree
+        function renderOrnaments(items) {
+            const layer = document.getElementById('ornamentsLayer');
+            const countEl = document.getElementById('ornamentCount');
+            layer.innerHTML = '';
+            countEl.textContent = items.length;
+
+            items.forEach((item, index) => {
+                const slot = TREE_SLOTS[index % TREE_SLOTS.length];
+                // Add slight deterministic offset if overflowing predefined slots
+                const overflowOffset = index >= TREE_SLOTS.length ? ((index * 7) % 10 - 5) : 0;
+                const posX = Math.max(15, Math.min(85, slot.x + overflowOffset));
+                const posY = Math.max(20, Math.min(84, slot.y + (index >= TREE_SLOTS.length ? -3 : 0)));
+
+                const wrapper = document.createElement('div');
+                wrapper.className = 'ornament-wrapper pointer-events-auto flex flex-col items-center';
+                wrapper.style.left = `${posX}%`;
+                wrapper.style.top = `${posY}%`;
+                wrapper.style.setProperty('--sway-dur', `${3 + (index % 3) * 0.7}s`);
+
+                const borderClass = item.frameColor === 'silver' ? 'border-silver' : (item.frameColor === 'red' ? 'border-red' : 'border-gold');
+                const capColor = item.frameColor === 'silver' ? 'from-slate-200 to-slate-500' : (item.frameColor === 'red' ? 'from-red-300 to-red-700' : 'from-amber-200 to-amber-600');
+
+                wrapper.innerHTML = `
+                    <div class="w-2 h-2 border border-amber-300/90 rounded-full -mb-0.5"></div>
+                    <div class="w-3.5 h-1.5 bg-gradient-to-b ${capColor} rounded-t-sm z-10 shadow"></div>
+                    <div class="w-8 h-8 sm:w-11 sm:h-11 md:w-12 md:h-12 rounded-full ${borderClass} overflow-hidden relative ornament-glass bg-emerald-950 shadow-lg">
+                        <img src="${item.photoUrl}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover">
+                    </div>
+                `;
+
+                wrapper.addEventListener('click', () => openZoomModal(item));
+                layer.appendChild(wrapper);
+            });
+        }
+
+        // Handle image selection & resize to compact JPEG base64 (to fit smoothly in Firestore)
+        window.previewSelectedPhoto = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            document.getElementById('fileLabelText').textContent = file.name;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    // Crop & resize to 320x320 square
+                    const canvas = document.createElement('canvas');
+                    const size = 320;
+                    canvas.width = size;
+                    canvas.height = size;
+                    const ctx = canvas.getContext('2d');
+
+                    const minSide = Math.min(img.width, img.height);
+                    const sx = (img.width - minSide) / 2;
+                    const sy = (img.height - minSide) / 2;
+
+                    ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+                    processedImageDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+
+                    const previewImg = document.getElementById('previewImg');
+                    previewImg.src = processedImageDataUrl;
+                    previewImg.classList.remove('hidden');
+                    document.getElementById('previewPlaceholder').classList.add('hidden');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        };
+
+        // Update preview frame color
+        window.updatePreviewFrame = function(color) {
+            const ball = document.getElementById('previewBall');
+            ball.classList.remove('border-gold', 'border-silver', 'border-red');
+            ball.classList.add(`border-${color}`);
+        };
+
+        // Submit new ornament
+        window.handleFormSubmit = async function(event) {
+            event.preventDefault();
+            if (!processedImageDataUrl) {
+                showToast("Пожалуйста, выберите фотографию", "error");
+                return;
+            }
+
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Добавляем...`;
+
+            const name = document.getElementById('authorName').value.trim();
+            const wish = document.getElementById('authorWish').value.trim() || "Счастливого Нового года!";
+            const frameColor = document.querySelector('input[name="frameColor"]:checked').value;
+
+            const newOrnament = {
+                name,
+                wish,
+                frameColor,
+                photoUrl: processedImageDataUrl,
+                createdAt: Date.now()
+            };
+
+            try {
+                if (useCloudStorage && db && currentUser) {
+                    const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'ornaments');
+                    await addDoc(colRef, newOrnament);
+                } else {
+                    localOrnaments.push(newOrnament);
+                    renderOrnaments(localOrnaments);
+                }
+
+                showToast("Ваш шарик уже украшает ёлку! 🎄");
+                document.getElementById('ornamentForm').reset();
+                processedImageDataUrl = null;
+                document.getElementById('previewImg').classList.add('hidden');
+                document.getElementById('previewPlaceholder').classList.remove('hidden');
+                document.getElementById('fileLabelText').textContent = "Выбрать фотографию с устройства";
+                closeUploadModal();
+            } catch (err) {
+                console.error("Save error:", err);
+                showToast("Не удалось сохранить шарик. Попробуйте снова.", "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> Повесить на ёлку!`;
+            }
+        };
+
+        // Modals
+        window.openUploadModal = () => {
+            const modal = document.getElementById('uploadModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+        window.closeUploadModal = () => {
+            const modal = document.getElementById('uploadModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.openZoomModal = (item) => {
+            document.getElementById('zoomImg').src = item.photoUrl;
+            document.getElementById('zoomName').textContent = item.name;
+            document.getElementById('zoomWish').textContent = item.wish ? `«${item.wish}»` : '';
+            
+            const frame = document.getElementById('zoomBallFrame');
+            frame.className = `w-56 h-56 rounded-full overflow-hidden relative ornament-glass shadow-2xl bg-emerald-950 border-${item.frameColor || 'gold'}`;
+
+            const modal = document.getElementById('zoomModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+        window.closeZoomModal = () => {
+            const modal = document.getElementById('zoomModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        // QR Code Generator
+        function initQRCode() {
+            const qrContainer = document.getElementById('qrcode');
+            if (!qrContainer) return;
+            qrContainer.innerHTML = '';
+
+            const currentUrl = window.location.href;
+            const isLocalOrPreview = currentUrl.startsWith('file://') || currentUrl.startsWith('about:') || currentUrl.startsWith('blob:') || currentUrl.startsWith('data:');
+            const qrWarning = document.getElementById('qrWarning');
+
+            if (isLocalOrPreview && qrWarning) {
+                qrWarning.classList.remove('hidden');
+            }
+
+            const baseUrl = isLocalOrPreview ? 'https://example.com' : currentUrl.split('?')[0];
+            const uploadUrl = `${baseUrl}?upload=true`;
+
+            if (typeof QRCode !== 'undefined') {
+                new QRCode(qrContainer, {
+                    text: uploadUrl,
+                    width: 148,
+                    height: 148,
+                    colorDark: "#0b1912",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+            } else {
+                qrContainer.innerHTML = `<div class="w-[148px] h-[148px] flex flex-col items-center justify-center text-emerald-950 text-xs p-2 text-center">
+                    <i class="fa-solid fa-qrcode text-4xl mb-2 opacity-60"></i>
+                    <span>Нажмите, чтобы загрузить фото</span>
+                </div>`;
+            }
+        }
+
+        // Copy Share Link
+        window.copyShareLink = () => {
+            const currentUrl = window.location.href;
+            const isLocalOrPreview = currentUrl.startsWith('file://') || currentUrl.startsWith('about:') || currentUrl.startsWith('blob:') || currentUrl.startsWith('data:');
+            const uploadUrl = isLocalOrPreview ? 'Опубликуйте страницу в интернете, чтобы получить рабочую ссылку' : `${currentUrl.split('?')[0]}?upload=true`;
+
+            if (isLocalOrPreview) {
+                showToast("Сначала опубликуйте страницу в интернете для рабочей ссылки", "error");
+                return;
+            }
+
+            const el = document.createElement('textarea');
+            el.value = uploadUrl;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+            showToast("Ссылка скопирована! Отправьте её коллегам");
+        };
+
+        // Toast notification
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toastIcon');
+            document.getElementById('toastText').textContent = msg;
+            icon.className = type === 'error' ? 'fa-solid fa-circle-exclamation text-red-400' : 'fa-solid fa-check-circle text-amber-400';
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 3000);
+        }
+
+        // Generate twinkling SVG lights on the tree
+        function generateTwinklingLights() {
+            const layer = document.getElementById('lightsLayer');
+            const colors = ['#fff59d', '#ff5252', '#ffd700', '#69f0ae', '#ffab40'];
+            const points = [
+                [300,120], [260,165], [340,165], [220,240], [280,250], [340,240], [380,255],
+                [180,320], [240,340], [310,330], [370,345], [420,320],
+                [150,410], [220,430], [290,415], [360,435], [430,410], [460,440],
+                [120,515], [190,540], [270,520], [350,535], [420,515], [480,535]
+            ];
+
+            points.forEach(([cx, cy], i) => {
+                const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                circle.setAttribute("cx", cx);
+                circle.setAttribute("cy", cy);
+                circle.setAttribute("r", (i % 2 === 0 ? 5 : 4));
+                circle.setAttribute("fill", colors[i % colors.length]);
+                circle.setAttribute("class", "light-dot");
+                circle.style.setProperty('--duration', `${1.2 + (i % 4) * 0.4}s`);
+                circle.style.setProperty('--delay', `${(i % 5) * 0.25}s`);
+                layer.appendChild(circle);
+            });
+        }
+
+        // Falling Snowflakes Canvas
+        function initSnowCanvas() {
+            const canvas = document.getElementById('snowCanvas');
+            const ctx = canvas.getContext('2d');
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+
+            window.addEventListener('resize', () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            });
+
+            const flakes = Array.from({ length: 75 }, () => ({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                r: Math.random() * 2.5 + 1,
+                speed: Math.random() * 1.2 + 0.4,
+                drift: Math.random() * 0.8 - 0.4,
+                opacity: Math.random() * 0.6 + 0.2
+            }));
+
+            function drawSnow() {
+                ctx.clearRect(0, 0, width, height);
+                flakes.forEach(f => {
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+                    ctx.fill();
+
+                    f.y += f.speed;
+                    f.x += f.drift;
+                    if (f.y > height) { f.y = -5; f.x = Math.random() * width; }
+                    if (f.x > width) f.x = 0;
+                    if (f.x < 0) f.x = width;
+                });
+                requestAnimationFrame(drawSnow);
+            }
+            drawSnow();
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+        }
+
+        // Festive Background Music (Synthesized Jingle Bells via Web Audio API)
+        let audioCtx = null;
+        let isMusicPlaying = false;
+        let musicTimeout = null;
+        let currentNoteIndex = 0;
+
+        // Frequency helper (Hz)
+        const NOTES = {
+            E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+            C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99,
+            C4: 261.63, D4: 293.66
+        };
+
+        // Cheerful "Jingle Bells" melody: [note, duration in beats]
+        const JINGLE_BELLS = [
+            ['E5', 1], ['E5', 1], ['E5', 2],
+            ['E5', 1], ['E5', 1], ['E5', 2],
+            ['E5', 1], ['G5', 1], ['C5', 1.5], ['D5', 0.5], ['E5', 4],
+            ['F5', 1], ['F5', 1], ['F5', 1.5], ['F5', 0.5],
+            ['F5', 1], ['E5', 1], ['E5', 1], ['E5', 0.5], ['E5', 0.5],
+            ['E5', 1], ['D5', 1], ['D5', 1], ['E5', 1], ['D5', 2], ['G5', 2],
+            ['E5', 1], ['E5', 1], ['E5', 2],
+            ['E5', 1], ['E5', 1], ['E5', 2],
+            ['E5', 1], ['G5', 1], ['C5', 1.5], ['D5', 0.5], ['E5', 4],
+            ['F5', 1], ['F5', 1], ['F5', 1.5], ['F5', 0.5],
+            ['F5', 1], ['E5', 1], ['E5', 1], ['E5', 0.5], ['E5', 0.5],
+            ['G5', 1], ['G5', 1], ['F5', 1], ['D5', 1], ['C5', 4]
+        ];
+
+        function playBellTone(freq, durationSec) {
+            if (!audioCtx || !freq) return;
+            const now = audioCtx.currentTime;
+
+            // Main bell oscillator
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now);
+
+            // Sparkle overtone
+            const overtone = audioCtx.createOscillator();
+            const overtoneGain = audioCtx.createGain();
+            overtone.type = 'sine';
+            overtone.frequency.setValueAtTime(freq * 2, now);
+
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(0.14, now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + durationSec * 0.95);
+
+            overtoneGain.gain.setValueAtTime(0.001, now);
+            overtoneGain.gain.exponentialRampToValueAtTime(0.05, now + 0.015);
+            overtoneGain.gain.exponentialRampToValueAtTime(0.001, now + durationSec * 0.6);
+
+            osc.connect(gain);
+            overtone.connect(overtoneGain);
+            gain.connect(audioCtx.destination);
+            overtoneGain.connect(audioCtx.destination);
+
+            osc.start(now);
+            overtone.start(now);
+            osc.stop(now + durationSec);
+            overtone.stop(now + durationSec);
+        }
+
+        function scheduleNextNote() {
+            if (!isMusicPlaying) return;
+            const [noteName, beats] = JINGLE_BELLS[currentNoteIndex];
+            const beatDurationMs = 260; // Cheerful upbeat tempo
+            const durationMs = beats * beatDurationMs;
+
+            playBellTone(NOTES[noteName], durationMs / 1000);
+
+            currentNoteIndex = (currentNoteIndex + 1) % JINGLE_BELLS.length;
+            musicTimeout = setTimeout(scheduleNextNote, durationMs);
+        }
+
+        window.toggleMusic = function() {
+            const icon = document.getElementById('musicIcon');
+            const text = document.getElementById('musicText');
+
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContextClass();
+            }
+
+            if (isMusicPlaying) {
+                isMusicPlaying = false;
+                clearTimeout(musicTimeout);
+                icon.className = 'fa-solid fa-volume-xmark text-amber-400';
+                text.textContent = 'Музыка';
+            } else {
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                isMusicPlaying = true;
+                icon.className = 'fa-solid fa-music text-amber-300 animate-pulse';
+                text.textContent = 'Играет...';
+                scheduleNextNote();
+            }
+        };
+
+        // Start App
+        window.onload = initApp;
+    </script>
+</body>
+</html>
