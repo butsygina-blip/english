@@ -388,63 +388,20 @@
         ];
 
         // Demo ornaments shown if database is empty or offline
-        let localOrnaments = [];
         let processedImageDataUrl = null;
-        let useCloudStorage = false;
-        let db = null;
-        let auth = null;
-        let currentUser = null;
+        let db;
+        let firestore;
+        let participant;
 
-        // Load saved ornaments from browser storage for offline/local persistence
-        function loadLocalOrnaments() {
-            try {
-                const saved = localStorage.getItem('school_tree_ornaments');
-                if (saved) {
-                    localOrnaments = JSON.parse(saved);
-                }
-            } catch (err) {
-                console.warn("Could not read localStorage:", err);
-            }
-        }
-
-        function saveLocalOrnaments() {
-            try {
-                localStorage.setItem('school_tree_ornaments', JSON.stringify(localOrnaments));
-            } catch (err) {
-                console.warn("Could not save to localStorage:", err);
-            }
-        }
-
-        // Initialize Firebase if configured
         async function initApp() {
             generateTwinklingLights();
             initSnowCanvas();
             initQRCode();
 
-            if (typeof __firebase_config !== 'undefined') {
-                try {
-                    const firebaseConfig = JSON.parse(__firebase_config);
-                    const app = initializeApp(firebaseConfig);
-                    db = getFirestore(app);
-                    auth = getAuth(app);
-
-                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                        await signInWithCustomToken(auth, __initial_auth_token);
-                    } else {
-                        await signInAnonymously(auth);
-                    }
-                    currentUser = auth.currentUser;
-                    useCloudStorage = true;
-                    listenToOrnaments();
-                } catch (err) {
-                    console.warn("Firebase init fallback to local memory:", err);
-                    loadLocalOrnaments();
-                    renderOrnaments(localOrnaments);
-                }
-            } else {
-                loadLocalOrnaments();
-                renderOrnaments(localOrnaments);
-            }
+            connectSharedTree().catch((error) => {
+                console.error('Shared tree setup failed:', error);
+                showToast('Общая ёлка недоступна. Попробуйте обновить страницу.', 'error');
+            });
 
             // Check if URL has ?upload=true (opened from QR code)
             const params = new URLSearchParams(window.location.search);
@@ -453,17 +410,39 @@
             }
         }
 
+        async function connectSharedTree() {
+            const sdk = 'https://www.gstatic.com/firebasejs/11.10.0';
+            const [{ initializeApp }, authSdk, firestoreSdk] = await Promise.all([
+                import(sdk + '/firebase-app.js'),
+                import(sdk + '/firebase-auth.js'),
+                import(sdk + '/firebase-firestore.js')
+            ]);
+            const app = initializeApp({
+                apiKey: 'AIzaSyBwcbGyy3cX9XZGjWXBlzXdJZdkFOp_dUk',
+                authDomain: 'christmas-tree-9c122.firebaseapp.com',
+                projectId: 'christmas-tree-9c122',
+                appId: '1:1067306955123:web:b04617e3db7f1edaed1506'
+            });
+            firestore = firestoreSdk;
+            db = firestore.getFirestore(app);
+            const auth = authSdk.getAuth(app);
+            participant = async () => {
+                await auth.authStateReady();
+                return auth.currentUser || (await authSdk.signInAnonymously(auth)).user;
+            };
+            listenToOrnaments();
+        }
+
         // Listen to real-time updates from Firestore
         function listenToOrnaments() {
-            if (!db || !currentUser) return;
-            const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'ornaments');
-            onSnapshot(colRef, (snapshot) => {
+            const colRef = firestore.collection(db, 'ornaments');
+            firestore.onSnapshot(colRef, (snapshot) => {
                 const items = [];
                 snapshot.forEach((doc) => {
                     items.push({ id: doc.id, ...doc.data() });
                 });
                 // Sort in JS memory by createdAt ascending
-                items.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+                items.sort((a, b) => (a.createdAt?.toMillis() || 0) - (b.createdAt?.toMillis() || 0));
                 renderOrnaments(items);
             }, (error) => {
                 console.error("Snapshot error:", error);
@@ -576,22 +555,20 @@
             const frameColor = document.querySelector('input[name="frameColor"]:checked').value;
 
             const newOrnament = {
-                name,
-                wish,
+                name: name.slice(0, 100),
+                wish: wish.slice(0, 500),
                 frameColor,
-                photoUrl: processedImageDataUrl,
-                createdAt: Date.now()
+                photoUrl: processedImageDataUrl
             };
 
             try {
-                if (useCloudStorage && db && currentUser) {
-                    const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'ornaments');
-                    await addDoc(colRef, newOrnament);
-                } else {
-                    localOrnaments.push(newOrnament);
-                    saveLocalOrnaments();
-                    renderOrnaments(localOrnaments);
-                }
+                if (!participant || !db) throw new Error('Shared tree is not connected');
+                const user = await participant();
+                const ornamentId = user.uid + '_' + crypto.randomUUID();
+                await firestore.setDoc(firestore.doc(db, 'ornaments', ornamentId), {
+                    ...newOrnament,
+                    createdAt: firestore.serverTimestamp()
+                });
 
                 showToast("Ваш шарик уже украшает ёлку! 🎄");
                 document.getElementById('ornamentForm').reset();
